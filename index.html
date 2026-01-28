@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>قیمت طلا</title>
+
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .box {
+      background: white;
+      padding: 25px 30px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      text-align: center;
+      min-width: 300px;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+    }
+
+    .price {
+      font-size: 18px;
+      font-weight: bold;
+      margin: 6px 0;
+    }
+
+    input {
+      margin-top: 10px;
+      width: 100%;
+      padding: 8px;
+      font-size: 16px;
+      text-align: center;
+    }
+
+    .gold18 {
+      margin-top: 15px;
+      font-size: 20px;
+      color: #c49000;
+      font-weight: bold;
+    }
+
+    .time {
+      font-size: 12px;
+      color: #666;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="box">
+    <h2>قیمت جهانی طلا</h2>
+
+    <div class="price" id="gold">انس طلا: --</div>
+    <div class="price" id="silver">انس نقره: --</div>
+
+    <input
+      type="number"
+      id="usd"
+      placeholder="قیمت دلار (تومان)"
+    />
+
+    <div class="gold18" id="gold18">
+      قیمت طلای 18 عیار: --
+    </div>
+
+    <div class="time" id="updated">در حال دریافت...</div>
+  </div>
+
+  <script>
+    const API_KEY = "goldapi-1xyhsmkxkt65r-io";
+
+    const goldEl = document.getElementById("gold");
+    const silverEl = document.getElementById("silver");
+    const updatedEl = document.getElementById("updated");
+    const usdInput = document.getElementById("usd");
+    const gold18El = document.getElementById("gold18");
+
+    let goldOuncePrice = 0;
+
+    async function fetchPrice(symbol, element, label) {
+      const res = await fetch(`https://www.goldapi.io/api/${symbol}/USD`, {
+        headers: {
+          "x-access-token": API_KEY,
+          "Content-Type": "application/json"
+        }
+      });
+
+      const data = await res.json();
+      element.innerText = `${label}: $${data.price.toFixed(2)}`;
+      return data.price;
+    }
+
+    async function updatePrices() {
+      try {
+        goldOuncePrice = await fetchPrice("XAU", goldEl, "انس طلا");
+        await fetchPrice("XAG", silverEl, "انس نقره");
+
+        updatedEl.innerText =
+          "آخرین بروزرسانی: " +
+          new Date().toLocaleTimeString("fa-IR");
+
+        calculateGold18();
+      } catch (e) {
+        goldEl.innerText = "خطا در دریافت قیمت";
+      }
+    }
+
+    function calculateGold18() {
+      const usdToToman = Number(usdInput.value);
+      if (!usdToToman || !goldOuncePrice) return;
+
+      const gramPriceUSD = goldOuncePrice / 31.1035;
+      const gold18USD = gramPriceUSD * 0.75;
+      const gold18Toman = gold18USD * usdToToman;
+
+      gold18El.innerText =
+        "قیمت طلای 18 عیار: " +
+        Math.round(gold18Toman).toLocaleString("fa-IR") +
+        " تومان";
+    }
+
+    usdInput.addEventListener("input", calculateGold18);
+
+    updatePrices();
+    setInterval(updatePrices, 30000);
+  </script>
+</body>
+</html>
