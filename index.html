@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>قیمت طلا</title>
+  <title>قیمت طلا (gold-api.com)</title>
 
   <style>
     body {
@@ -78,8 +78,6 @@
   </div>
 
   <script>
-    const API_KEY = "goldapi-1xyhsmkxkt65r-io";
-
     const goldEl = document.getElementById("gold");
     const silverEl = document.getElementById("silver");
     const updatedEl = document.getElementById("updated");
@@ -89,31 +87,32 @@
     let goldOuncePrice = 0;
 
     async function fetchPrice(symbol, element, label) {
-      const res = await fetch(`https://www.goldapi.io/api/${symbol}/USD`, {
-        headers: {
-          "x-access-token": API_KEY,
-          "Content-Type": "application/json"
-        }
-      });
+      try {
+        const res = await fetch(`https://api.gold-api.com/price/${symbol}`);
+        const data = await res.json();
 
-      const data = await res.json();
-      element.innerText = `${label}: $${data.price.toFixed(2)}`;
-      return data.price;
+        if (data && data.price) {
+          element.innerText = `${label}: $${data.price.toFixed(2)}`;
+          return data.price;
+        } else {
+          element.innerText = `${label}: خطا در دریافت`;
+          return 0;
+        }
+      } catch (e) {
+        element.innerText = `${label}: خطا در دریافت`;
+        return 0;
+      }
     }
 
     async function updatePrices() {
-      try {
-        goldOuncePrice = await fetchPrice("XAU", goldEl, "انس طلا");
-        await fetchPrice("XAG", silverEl, "انس نقره");
+      goldOuncePrice = await fetchPrice("XAU", goldEl, "انس طلا");
+      await fetchPrice("XAG", silverEl, "انس نقره");
 
-        updatedEl.innerText =
-          "آخرین بروزرسانی: " +
-          new Date().toLocaleTimeString("fa-IR");
+      updatedEl.innerText =
+        "آخرین بروزرسانی: " +
+        new Date().toLocaleTimeString("fa-IR");
 
-        calculateGold18();
-      } catch (e) {
-        goldEl.innerText = "خطا در دریافت قیمت";
-      }
+      calculateGold18();
     }
 
     function calculateGold18() {
